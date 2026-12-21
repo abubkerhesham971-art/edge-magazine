@@ -3,33 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مجلة التقنية | الحوسبة الطرفية والمدن الذكية</title>
+    <title>مجلة التقنية | الحوسبة السحابية والطرفية والمدن الذكية</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #060b19;
-            --card: rgba(30, 41, 59, 0.78);
-            --glass: rgba(15, 23, 42, 0.75);
-            --primary: #38bdf8;
-            --primary-hover: #0ea5e9;
+            --bg: #050b18;
+            --card: rgba(15, 23, 42, 0.78);
+            --glass: rgba(10, 18, 36, 0.80);
+            --cloud: #60a5fa;
+            --edge: #22d3ee;
             --energy: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
             --text: #f8fafc;
             --muted: #cbd5e1;
-            --border: rgba(56, 189, 248, 0.3);
+            --border: rgba(96, 165, 250, 0.34);
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Cairo', sans-serif;
-            scroll-behavior: smooth;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; scroll-behavior: smooth; }
 
         body {
-            background: radial-gradient(circle at top right, #0c1f3a, var(--bg) 60%);
+            background:
+                radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.16), transparent 40%),
+                radial-gradient(circle at 85% 22%, rgba(99, 102, 241, 0.16), transparent 42%),
+                radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.12), transparent 45%),
+                var(--bg);
             color: var(--text);
             line-height: 1.7;
             transition: background 0.3s, color 0.3s;
@@ -38,432 +36,169 @@
         }
 
         body.light-mode {
-            --bg: #f1f5f9;
-            --card: rgba(255, 255, 255, 0.88);
-            --glass: rgba(255, 255, 255, 0.82);
+            --bg: #eef4fb;
+            --card: rgba(255, 255, 255, 0.86);
+            --glass: rgba(255, 255, 255, 0.84);
             --text: #0f172a;
             --muted: #475569;
-            --border: rgba(14, 165, 233, 0.32);
-            background: var(--bg);
+            --border: rgba(37, 99, 235, 0.25);
+            background:
+                radial-gradient(circle at 20% 15%, rgba(59, 130, 246, 0.14), transparent 42%),
+                radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.12), transparent 45%),
+                var(--bg);
         }
 
-        /* الخلفية الهندسية المتحركة للغلاف والصفحة */
-        #bg-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            pointer-events: none;
+        #cloud-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
+
+        .cloud-grid-overlay {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background-image:
+                linear-gradient(to right, rgba(96, 165, 250, 0.055) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(96, 165, 250, 0.055) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(circle at center, black 45%, transparent 95%);
         }
 
-        /* شريط التقدم العلوي */
-        #progress-bar {
-            position: fixed;
-            top: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary), var(--energy));
-            width: 0%;
-            z-index: 1200;
-        }
+        #progress-bar { position: fixed; top: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--cloud), var(--edge), var(--energy)); width: 0%; z-index: 1200; }
 
-        /* شريط التنقل العلوي (يظهر عند قراءة المجلة) */
         header {
-            background: var(--glass);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            padding: 12px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            gap: 12px;
-            flex-wrap: wrap;
+            background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            padding: 12px 5%; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; gap: 12px; flex-wrap: wrap;
         }
 
-        .logo {
-            font-size: 1.25rem;
-            font-weight: 900;
-            background: linear-gradient(90deg, var(--primary), var(--energy));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            cursor: pointer;
-        }
+        .logo { font-size: 1.25rem; font-weight: 900; background: linear-gradient(90deg, var(--cloud), var(--edge), var(--energy)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
+        nav { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
-        nav {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .nav-link {
-            background: transparent;
-            border: 1px solid transparent;
-            color: var(--text);
-            padding: 6px 13px;
-            border-radius: 18px;
-            cursor: pointer;
-            font-size: 0.92rem;
-            font-weight: 700;
-            transition: 0.25s;
-        }
-
-        .nav-link:hover, .nav-link.active {
-            border-color: var(--primary);
-            color: var(--primary);
-            background: rgba(56, 189, 248, 0.12);
-        }
-
-        .theme-btn {
-            background: transparent;
-            border: 1px solid var(--primary);
-            color: var(--primary);
-            padding: 6px 14px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: 700;
-            transition: 0.3s;
-        }
-
-        .theme-btn:hover {
-            background: var(--primary);
-            color: #060b19;
-        }
+        .nav-link { background: transparent; border: 1px solid transparent; color: var(--text); padding: 6px 13px; border-radius: 18px; cursor: pointer; font-size: 0.92rem; font-weight: 700; transition: 0.25s; }
+        .nav-link:hover, .nav-link.active { border-color: var(--cloud); color: var(--cloud); background: rgba(96, 165, 250, 0.14); }
+        .theme-btn { background: transparent; border: 1px solid var(--cloud); color: var(--cloud); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-weight: 700; transition: 0.3s; }
+        .theme-btn:hover { background: var(--cloud); color: #050b18; }
 
         /* ==================== الغلاف ==================== */
-        .cover-section {
-            min-height: calc(100vh - 64px);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 35px 20px;
-        }
+        .cover-section { min-height: calc(100vh - 64px); display: flex; justify-content: center; align-items: center; padding: 36px 20px; }
 
         .magazine-cover {
-            position: relative;
-            width: 100%;
-            max-width: 700px;
-            background: linear-gradient(145deg, rgba(11, 18, 36, 0.92), rgba(6, 15, 28, 0.96));
-            border-radius: 22px;
-            border: 2px solid var(--border);
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 35px rgba(56, 189, 248, 0.16);
-            overflow: hidden;
-            padding: 38px 36px;
+            position: relative; width: 100%; max-width: 980px;
+            background: linear-gradient(155deg, rgba(10, 22, 46, 0.88), rgba(6, 13, 28, 0.93));
+            backdrop-filter: blur(12px); border-radius: 24px; border: 2px solid var(--border);
+            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.55), 0 0 40px rgba(96, 165, 250, 0.18);
+            overflow: hidden; padding: 36px;
         }
+        body.light-mode .magazine-cover { background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(239, 246, 255, 0.96)); }
 
-        body.light-mode .magazine-cover {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(241, 245, 249, 0.96));
-        }
+        .cloud-aura { position: absolute; border-radius: 999px; filter: blur(42px); pointer-events: none; opacity: 0.35; }
+        .aura-1 { width: 280px; height: 150px; background: #3b82f6; top: 90px; left: -60px; }
+        .aura-2 { width: 240px; height: 140px; background: #10b981; bottom: 80px; right: -50px; }
 
-        .geo-ring {
-            position: absolute;
-            border: 1.5px dashed rgba(16, 185, 129, 0.25);
-            border-radius: 50%;
-            pointer-events: none;
-        }
+        .cover-header { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid var(--border); padding-bottom: 14px; }
+        .issue-info { text-align: left; font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+        .issue-info span { display: inline-block; background: rgba(16, 185, 129, 0.18); color: var(--energy); padding: 2px 10px; border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.8rem; margin-top: 4px; }
 
-        .ring-1 { width: 380px; height: 380px; top: -120px; left: -120px; }
-        .ring-2 { width: 280px; height: 280px; bottom: 50px; right: -90px; border-color: rgba(56, 189, 248, 0.22); }
-
-        .cover-header {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid rgba(56, 189, 248, 0.35);
-            padding-bottom: 14px;
-        }
-
-        .issue-info {
-            text-align: left;
-            font-size: 0.9rem;
-            color: var(--muted);
-            font-weight: 700;
-        }
-
-        .issue-info span {
-            display: inline-block;
-            background: rgba(16, 185, 129, 0.18);
-            color: var(--energy);
-            padding: 2px 10px;
-            border-radius: 12px;
-            border: 1px solid rgba(16, 185, 129, 0.4);
-            font-size: 0.8rem;
-            margin-top: 4px;
-        }
-
-        .title-block {
-            position: relative;
-            z-index: 2;
-            margin: 48px 0 28px;
-        }
-
-        .tag-line {
-            display: inline-block;
-            background: rgba(56, 189, 248, 0.15);
-            color: var(--primary);
-            border: 1px solid var(--border);
-            padding: 5px 16px;
-            border-radius: 25px;
-            font-size: 0.92rem;
-            font-weight: 700;
-            margin-bottom: 16px;
-        }
-
-        .main-title {
-            font-size: 2.7rem;
-            font-weight: 900;
-            line-height: 1.3;
-            margin-bottom: 14px;
-        }
-
-        .main-title .highlight { color: var(--energy); }
-
-        .subtitle {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--muted);
-            border-right: 4px solid var(--energy);
-            padding-right: 14px;
-            max-width: 540px;
-        }
-
-        .code-chip {
-            display: inline-block;
-            background: var(--glass);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            border-radius: 12px;
-            padding: 12px 18px;
-            margin-top: 22px;
-            font-family: monospace;
-            direction: ltr;
-            text-align: left;
-            font-size: 0.85rem;
-            color: #10b981;
-        }
-
-        .code-chip .kw { color: var(--primary); font-weight: bold; }
-
-        .highlights-grid {
+        .cover-body-grid {
             position: relative;
             z-index: 2;
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 26px;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 28px;
+            align-items: center;
+            margin: 34px 0 26px;
         }
 
-        .mini-card {
-            background: var(--glass);
-            border: 1px solid var(--border);
-            border-right: 3px solid var(--primary);
-            padding: 11px 14px;
-            border-radius: 10px;
-            font-size: 0.9rem;
+        .title-block { margin: 0; }
+        .tag-line { display: inline-block; background: rgba(96, 165, 250, 0.16); color: var(--cloud); border: 1px solid var(--border); padding: 5px 16px; border-radius: 25px; font-size: 0.92rem; font-weight: 700; margin-bottom: 16px; }
+        .main-title { font-size: 2.6rem; font-weight: 900; line-height: 1.3; margin-bottom: 14px; }
+        .main-title .highlight { color: var(--energy); }
+        .subtitle { font-size: 1.18rem; font-weight: 700; color: var(--muted); border-right: 4px solid var(--edge); padding-right: 14px; max-width: 520px; }
+
+        .cloud-spec-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+        .spec-pill { font-family: monospace; font-size: 0.8rem; padding: 5px 11px; border-radius: 999px; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(96, 165, 250, 0.35); color: #93c5fd; }
+        body.light-mode .spec-pill { background: rgba(255, 255, 255, 0.85); color: #1d4ed8; }
+
+        /* حاوية المخطط التعليمي الجديد على الجنب داخل الغلاف */
+        .cover-side-diagram {
+            background: rgba(2, 6, 23, 0.55);
+            border: 1.5px solid rgba(96, 165, 250, 0.38);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.1);
+        }
+
+        body.light-mode .cover-side-diagram {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .cover-side-diagram svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 12px;
+        }
+
+        .diagram-caption {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--muted);
+            text-align: center;
             font-weight: 700;
         }
 
+        .highlights-grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px; }
+        .mini-card { background: var(--glass); border: 1px solid var(--border); border-right: 3px solid var(--cloud); padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
         .mini-card.green { border-right-color: var(--energy); }
 
-        .cover-footer {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid var(--border);
-            padding-top: 18px;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
+        .cover-footer { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 18px; gap: 14px; flex-wrap: wrap; }
+        .enter-btn { background: linear-gradient(90deg, var(--cloud), var(--energy)); color: #050b18; border: none; font-weight: 900; padding: 12px 26px; border-radius: 30px; font-size: 1rem; cursor: pointer; transition: transform 0.25s, box-shadow 0.25s; }
+        .enter-btn:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(96, 165, 250, 0.45); }
 
-        .enter-btn {
-            background: linear-gradient(90deg, var(--primary), var(--energy));
-            color: #060b19;
-            border: none;
-            font-weight: 900;
-            padding: 12px 26px;
-            border-radius: 30px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: transform 0.25s, box-shadow 0.25s;
-        }
-
-        .enter-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 25px rgba(56, 189, 248, 0.45);
-        }
-
-        /* ==================== محتوى المجلة ==================== */
-        .container {
-            max-width: 1000px;
-            margin: auto;
-            padding: 25px 20px 60px;
-        }
-
-        .hero {
-            text-align: center;
-            padding: 55px 15px 35px;
-        }
-
+        .container { max-width: 1040px; margin: auto; padding: 25px 20px 60px; }
+        .hero { text-align: center; padding: 55px 15px 35px; }
         .hero h1 { font-size: 2.35rem; font-weight: 900; margin: 12px 0 14px; }
         .hero p { color: var(--muted); font-size: 1.1rem; max-width: 760px; margin: auto; }
+        .section-title { font-size: 1.65rem; margin: 42px 0 18px; border-right: 4px solid var(--cloud); padding-right: 12px; }
 
-        .section-title {
-            font-size: 1.65rem;
-            margin: 42px 0 18px;
-            border-right: 4px solid var(--primary);
-            padding-right: 12px;
-        }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+        .card, .glass-box { background: var(--card); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 22px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14); }
+        .card h3 { color: var(--cloud); margin-bottom: 8px; }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 18px;
-        }
-
-        .card, .glass-box {
-            background: var(--card);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            padding: 24px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
-        }
-
-        .card h3 { color: var(--primary); margin-bottom: 10px; }
-
-        /* المحاكي */
         .simulator { text-align: center; }
         .sim-buttons { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 18px 0; }
-
-        .btn {
-            background: var(--primary);
-            color: #060b19;
-            border: none;
-            padding: 11px 22px;
-            border-radius: 10px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .btn:hover { background: var(--primary-hover); color: #fff; }
+        .btn { background: var(--cloud); color: #050b18; border: none; padding: 11px 22px; border-radius: 10px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+        .btn:hover { background: var(--edge); }
         .btn-secondary { background: #475569; color: #fff; }
-
-        .sim-result {
-            margin-top: 15px;
-            padding: 18px;
-            border-radius: 12px;
-            background: rgba(15, 23, 42, 0.45);
-            min-height: 90px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        body.light-mode .sim-result { background: rgba(226, 232, 240, 0.75); }
-
-        .latency-bar {
-            width: 100%;
-            max-width: 420px;
-            height: 12px;
-            background: #334155;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-top: 10px;
-        }
-
+        .sim-result { margin-top: 15px; padding: 18px; border-radius: 12px; background: rgba(15, 23, 42, 0.45); min-height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        body.light-mode .sim-result { background: rgba(226, 232, 240, 0.78); }
+        .latency-bar { width: 100%; max-width: 420px; height: 12px; background: #334155; border-radius: 10px; overflow: hidden; margin-top: 10px; }
         .latency-fill { height: 100%; transition: width 0.8s ease; }
 
-        /* الاختبار */
-        .quiz-option {
-            display: block;
-            width: 100%;
-            text-align: right;
-            background: transparent;
-            border: 1px solid var(--muted);
-            color: var(--text);
-            padding: 11px 14px;
-            margin: 9px 0;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.98rem;
-        }
+        .quiz-option { display: block; width: 100%; text-align: right; background: transparent; border: 1px solid var(--muted); color: var(--text); padding: 11px 14px; margin: 9px 0; border-radius: 8px; cursor: pointer; font-size: 0.98rem; }
+        .quiz-option:hover { border-color: var(--cloud); background: rgba(96, 165, 250, 0.14); }
 
-        .quiz-option:hover { border-color: var(--primary); background: rgba(56, 189, 248, 0.12); }
-
-        /* التقييم */
         .criteria-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .criteria-header h3 { color: var(--primary); font-size: 1.1rem; }
-        .score-badge {
-            background: rgba(56, 189, 248, 0.16);
-            color: var(--primary);
-            padding: 2px 10px;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 0.88rem;
-        }
-        input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; margin: 8px 0; }
+        .criteria-header h3 { color: var(--cloud); font-size: 1.1rem; }
+        .score-badge { background: rgba(96, 165, 250, 0.18); color: var(--cloud); padding: 2px 10px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; }
+        input[type="range"] { width: 100%; accent-color: var(--cloud); cursor: pointer; margin: 8px 0; }
         .range-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
-
-        .progress-track {
-            width: 100%;
-            max-width: 540px;
-            height: 16px;
-            background: #334155;
-            border-radius: 12px;
-            overflow: hidden;
-            margin: 14px auto;
-        }
+        .progress-track { width: 100%; max-width: 540px; height: 16px; background: #334155; border-radius: 12px; overflow: hidden; margin: 14px auto; }
         .progress-fill { height: 100%; width: 48%; transition: width 0.4s ease, background 0.4s ease; }
-
-        .student-note {
-            width: 100%;
-            margin-top: 14px;
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background: rgba(15, 23, 42, 0.35);
-            color: var(--text);
-            min-height: 70px;
-            resize: vertical;
-        }
+        .student-note { width: 100%; margin-top: 14px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.35); color: var(--text); min-height: 70px; resize: vertical; }
         body.light-mode .student-note { background: #fff; }
-
         .summary-box { border-right: 5px solid var(--energy); }
         .summary-box h3 { color: var(--energy); margin-bottom: 10px; }
-
-        .poll-badge {
-            background: rgba(245, 158, 11, 0.15);
-            color: var(--warning);
-            font-size: 0.8rem;
-            padding: 2px 10px;
-            border-radius: 12px;
-            margin-right: 8px;
-        }
+        .poll-badge { background: rgba(245, 158, 11, 0.15); color: var(--warning); font-size: 0.8rem; padding: 2px 10px; border-radius: 12px; margin-right: 8px; }
         .poll-question { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
         .poll-option { display: flex; align-items: center; gap: 8px; margin: 6px 0; cursor: pointer; }
         #poll-feedback { display: none; margin-top: 12px; font-weight: 700; color: var(--energy); }
 
-        footer {
-            text-align: center;
-            padding: 28px;
-            color: var(--muted);
-            border-top: 1px solid var(--border);
-            background: var(--glass);
+        footer { text-align: center; padding: 28px; color: var(--muted); border-top: 1px solid var(--border); background: var(--glass); }
+
+        @media (max-width: 860px) {
+            .cover-body-grid { grid-template-columns: 1fr; }
+            .highlights-grid { grid-template-columns: 1fr 1fr; }
         }
 
         @media (max-width: 600px) {
-            .magazine-cover { padding: 26px 20px; }
+            .magazine-cover { padding: 24px 18px; }
             .main-title { font-size: 2rem; }
             .highlights-grid { grid-template-columns: 1fr; }
         }
@@ -471,11 +206,12 @@
 </head>
 <body>
 
-    <canvas id="bg-canvas"></canvas>
+    <canvas id="cloud-canvas"></canvas>
+    <div class="cloud-grid-overlay"></div>
     <div id="progress-bar"></div>
 
     <header>
-        <div class="logo" onclick="scrollToSection('cover')">مجلة التقنية • العدد 42</div>
+        <div class="logo" onclick="scrollToSection('cover')">مجلة التقنية • سحابة وطرفية</div>
         <nav>
             <button class="nav-link active" onclick="scrollToSection('cover')">الغلاف</button>
             <button class="nav-link" onclick="scrollToSection('article')">المقال والمحاكي</button>
@@ -484,72 +220,116 @@
         </nav>
     </header>
 
-    <!-- 1. الغلاف -->
+    <!-- الغلاف ومعه مخطط الطبقات التعليمية الجديد للحوسبة الطرفية على الجنب -->
     <section id="cover" class="cover-section">
         <div class="magazine-cover">
-            <div class="geo-ring ring-1"></div>
-            <div class="geo-ring ring-2"></div>
+            <div class="cloud-aura aura-1"></div>
+            <div class="cloud-aura aura-2"></div>
 
             <div class="cover-header">
                 <div class="logo" style="font-size:1.7rem;">مجلة التقنية</div>
-                <div class="issue-info">
-                    ديسمبر 2026<br>
-                    <span>إصدار تفاعلي</span>
-                </div>
+                <div class="issue-info">ديسمبر 2026<br><span>معمارية سحابية وهجينة</span></div>
             </div>
 
-            <div class="title-block">
-                <span class="tag-line">⚡ ملف العدد الرئيسي</span>
-                <h1 class="main-title">
-                    الحوسبة الطرفية<br>
-                    <span class="highlight">والمدن الذكية</span>
-                </h1>
-                <p class="subtitle">نحو كفاءة أعلى في استهلاك الطاقة ومستقبل رقمي مستدام</p>
+            <div class="cover-body-grid">
+                <div class="title-block">
+                    <span class="tag-line">☁️ ملف العدد الرئيسي</span>
+                    <h1 class="main-title">الحوسبة الطرفية<br><span class="highlight">والمدن الذكية</span></h1>
+                    <p class="subtitle">نحو كفاءة أعلى في استهلاك الطاقة بتكامل السحابة والطرف</p>
+                    <div class="cloud-spec-strip">
+                        <span class="spec-pill">Multi-Region Cloud</span>
+                        <span class="spec-pill">Edge Layer</span>
+                        <span class="spec-pill">IoT Devices</span>
+                        <span class="spec-pill">Hybrid Mesh</span>
+                    </div>
+                </div>
 
-                <div class="code-chip">
-                    <span class="kw">const</span> smartCity = <span class="kw">new</span> EdgeNetwork({<br>
-                    &nbsp;&nbsp;latency: <span style="color:#38bdf8">'5ms'</span>,<br>
-                    &nbsp;&nbsp;energyEfficiency: <span style="color:#10b981">'OPTIMIZED'</span><br>
-                    });
+                <!-- المخطط التعليمي الجديد لطبقات الحوسبة الطرفية -->
+                <div class="cover-side-diagram">
+                    <svg viewBox="0 0 380 340" xmlns="http://www.w3.org/2000/svg" aria-label="مخطط طبقات الحوسبة الطرفية">
+                        <defs>
+                            <linearGradient id="topCloudGrad" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+                                <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.16" />
+                            </linearGradient>
+                            <linearGradient id="edgeLayerGrad" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#10b981" stop-opacity="0.26" />
+                                <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.22" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- الطبقة 1: السحابة ومركز البيانات -->
+                        <rect x="16" y="14" width="348" height="76" rx="14" fill="url(#topCloudGrad)" stroke="#60a5fa" stroke-width="1.8" />
+                        <text x="190" y="42" text-anchor="middle" fill="#93c5fd" font-size="14" font-weight="bold">☁️ Cloud &amp; Data Center</text>
+                        <text x="190" y="64" text-anchor="middle" fill="#e2e8f0" font-size="11.5">تخزين طويل الأمد • تحليل بيانات ضخمة • تدريب AI</text>
+                        <text x="190" y="80" text-anchor="middle" fill="#94a3b8" font-size="9.5">Long-term Storage • Big Data Analytics</text>
+
+                        <!-- أسهم الاتصال بين السحابة والطرف -->
+                        <line x1="125" y1="90" x2="125" y2="122" stroke="#60a5fa" stroke-width="2" stroke-dasharray="4 3" />
+                        <polygon points="125,127 120,119 130,119" fill="#60a5fa" />
+                        <line x1="255" y1="127" x2="255" y2="95" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3" />
+                        <polygon points="255,90 250,98 260,98" fill="#10b981" />
+
+                        <!-- الطبقة 2: طبقة الحوسبة الطرفية -->
+                        <rect x="16" y="128" width="348" height="96" rx="14" fill="url(#edgeLayerGrad)" stroke="#10b981" stroke-width="2" />
+                        <text x="190" y="152" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="bold">⚡ طبقة الحوسبة الطرفية (Edge Layer)</text>
+
+                        <rect x="28" y="164" width="102" height="46" rx="9" fill="rgba(15,23,42,0.8)" stroke="#22d3ee" />
+                        <text x="79" y="184" text-anchor="middle" fill="#a5f3fc" font-size="10.5" font-weight="bold">تحليل أولي</text>
+                        <text x="79" y="200" text-anchor="middle" fill="#cbd5e1" font-size="9">Pre-processing</text>
+
+                        <rect x="139" y="164" width="102" height="46" rx="9" fill="rgba(15,23,42,0.8)" stroke="#22d3ee" />
+                        <text x="190" y="184" text-anchor="middle" fill="#a5f3fc" font-size="10.5" font-weight="bold">تخزين مؤقت</text>
+                        <text x="190" y="200" text-anchor="middle" fill="#cbd5e1" font-size="9">Local Caching</text>
+
+                        <rect x="250" y="164" width="102" height="46" rx="9" fill="rgba(15,23,42,0.8)" stroke="#22d3ee" />
+                        <text x="301" y="184" text-anchor="middle" fill="#a5f3fc" font-size="10.5" font-weight="bold">اتصال محلي</text>
+                        <text x="301" y="200" text-anchor="middle" fill="#cbd5e1" font-size="9">M2M / 5G Link</text>
+
+                        <!-- أسهم الاتصال بين الطرف وإنترنت الأشياء -->
+                        <line x1="74" y1="224" x2="74" y2="256" stroke="#22d3ee" stroke-width="2" />
+                        <line x1="190" y1="224" x2="190" y2="256" stroke="#22d3ee" stroke-width="2" />
+                        <line x1="306" y1="224" x2="306" y2="256" stroke="#22d3ee" stroke-width="2" />
+
+                        <!-- الطبقة 3: أجهزة إنترنت الأشياء -->
+                        <rect x="16" y="256" width="348" height="68" rx="14" fill="rgba(15,23,42,0.75)" stroke="#22d3ee" stroke-width="1.5" />
+                        <text x="190" y="276" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">🌐 أجهزة إنترنت الأشياء (IoT Devices)</text>
+
+                        <text x="74" y="303" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="bold">🚗 مركبات ذكية</text>
+                        <text x="190" y="303" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="bold">⚡ شبكات طاقة</text>
+                        <text x="306" y="303" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="bold">📷 مستشعرات</text>
+                    </svg>
+                    <div class="diagram-caption">مخطط طبقات الحوسبة الطرفية بين السحابة وإنترنت الأشياء</div>
                 </div>
             </div>
 
             <div class="highlights-grid">
-                <div class="mini-card">⚡ محاكي زمن الاستجابة الفوري</div>
-                <div class="mini-card green">🌱 كفاءة استهلاك الطاقة</div>
-                <div class="mini-card green">⚖️ تقييم حدود الحوسبة الطرفية</div>
+                <div class="mini-card">☁️ مراكز البيانات السحابية</div>
+                <div class="mini-card green">🌱 خفض طاقة نقل البيانات</div>
+                <div class="mini-card green">⚖️ تقييم حدود الحوسبة</div>
                 <div class="mini-card">🔒 التكلفة، الصيانة والأمن</div>
             </div>
 
             <div class="cover-footer">
                 <button class="enter-btn" onclick="scrollToSection('article')">ابدأ قراءة العدد ⟵</button>
-                <span style="font-family:monospace; color:var(--muted); font-size:0.85rem;">ISSN 2026-EDGE</span>
+                <span style="font-family:monospace; color:var(--muted); font-size:0.85rem;">CLOUD-EDGE 2026</span>
             </div>
         </div>
     </section>
 
-    <!-- 2. صفحة المجلة + التقييم -->
     <main id="article" class="container">
         <section class="hero">
-            <span class="tag-line">تكنولوجيا المستقبل</span>
-            <h1>عندما تقترب البيانات من الإنسان</h1>
-            <p>تعرف على كيف تنقل الحوسبة الطرفية معالجة البيانات إلى طرف الشبكة، ثم قيّم مدى كفايتها وحدها في المدن الذكية.</p>
+            <span class="tag-line">معمارية المدن الذكية</span>
+            <h1>كيف تتكامل السحابة مع الحوسبة الطرفية؟</h1>
+            <p>استعرض الفروقات العملية، ثم جرّب محاكي زمن الاستجابة وقيّم حدود الحوسبة الطرفية وحدها.</p>
         </section>
 
-        <h2 class="section-title">لماذا نحتاج الحوسبة الطرفية؟</h2>
+        <h2 class="section-title">ركائز التكامل السحابي - الطرفي</h2>
         <div class="grid">
-            <div class="card">
-                <h3>⚡ استجابة فائقة السرعة</h3>
-                <p>معالجة البيانات محلياً تقلل زمن الاستجابة إلى أجزاء من الثانية للأنظمة الحرجة.</p>
-            </div>
-            <div class="card">
-                <h3>🔒 خصوصية وأمان أعلى</h3>
-                <p>تقليل انتقال البيانات الحساسة عبر الإنترنت يحد من بعض مخاطر الشبكة.</p>
-            </div>
-            <div class="card">
-                <h3>🌱 كفاءة طاقة أفضل</h3>
-                <p>فلترة البيانات محلياً تخفف ضغط الإرسال وتدعم استدامة الطاقة في المدن الذكية.</p>
-            </div>
+            <div class="card"><h3>⚡ استجابة فائقة عند الطرف</h3><p>معالجة الإشارات الحرجة محلياً لتفادي تأخير الشبكة في النقل والطوارئ.</p></div>
+            <div class="card"><h3>☁️ قوة تحليل وتخزين السحابة</h3><p>تجميع السجلات التاريخية، تدريب النماذج، وإدارة التحديثات على مستوى المدينة.</p></div>
+            <div class="card"><h3>🌱 كفاءة طاقة متوازنة</h3><p>إرسال الملخصات المضغوطة بدلاً من البيانات الخام يقلل استهلاك الطاقة الكلي.</p></div>
+            <div class="card"><h3>📡 بوابات الطرف (Edge Gateways)</h3><p>تعمل كطبقة وسيطة تفلتر الضوضاء وتمرر التنبيهات المهمة فقط.</p></div>
         </div>
 
         <h2 class="section-title">محاكي زمن الاستجابة</h2>
@@ -559,9 +339,7 @@
                 <button class="btn" onclick="runSim('edge')">الحوسبة الطرفية (Edge)</button>
                 <button class="btn btn-secondary" onclick="runSim('cloud')">السحابة التقليدية (Cloud)</button>
             </div>
-            <div class="sim-result" id="sim-result">
-                <span>اختر نوع المعالجة لبدء المحاكاة...</span>
-            </div>
+            <div class="sim-result" id="sim-result"><span>اختر نوع المعالجة لبدء المحاكاة...</span></div>
         </div>
 
         <h2 class="section-title">اختبر معلوماتك</h2>
@@ -573,30 +351,13 @@
             <div id="quiz-feedback" style="margin-top:12px; font-weight:700;"></div>
         </div>
 
-        <!-- 3. قسم تقييم الطالب -->
         <section id="evaluation">
             <h2 class="section-title">تقييم الطالب: هل تكفي الحوسبة الطرفية وحدها في المدن الذكية؟</h2>
             <div class="grid">
-                <div class="card">
-                    <div class="criteria-header"><h3>💰 التكلفة</h3><span class="score-badge" id="val-cost">5 / 10</span></div>
-                    <input type="range" id="cost" min="1" max="10" value="5" oninput="updateEval()">
-                    <div class="range-labels"><span>مكلفة جداً</span><span>مقبولة</span></div>
-                </div>
-                <div class="card">
-                    <div class="criteria-header"><h3>🛠️ الصيانة</h3><span class="score-badge" id="val-maint">5 / 10</span></div>
-                    <input type="range" id="maint" min="1" max="10" value="5" oninput="updateEval()">
-                    <div class="range-labels"><span>معقدة</span><span>سهلة</span></div>
-                </div>
-                <div class="card">
-                    <div class="criteria-header"><h3>🔒 الأمن</h3><span class="score-badge" id="val-sec">5 / 10</span></div>
-                    <input type="range" id="sec" min="1" max="10" value="5" oninput="updateEval()">
-                    <div class="range-labels"><span>مخاطر عالية</span><span>آمنة</span></div>
-                </div>
-                <div class="card">
-                    <div class="criteria-header"><h3>☁️ الاستغناء عن السحابة</h3><span class="score-badge" id="val-cloud">4 / 10</span></div>
-                    <input type="range" id="cloud" min="1" max="10" value="4" oninput="updateEval()">
-                    <div class="range-labels"><span>تحتاج السحابة</span><span>وحدها تماماً</span></div>
-                </div>
+                <div class="card"><div class="criteria-header"><h3>💰 التكلفة</h3><span class="score-badge" id="val-cost">5 / 10</span></div><input type="range" id="cost" min="1" max="10" value="5" oninput="updateEval()"><div class="range-labels"><span>مكلفة جداً</span><span>مقبولة</span></div></div>
+                <div class="card"><div class="criteria-header"><h3>🛠️ الصيانة</h3><span class="score-badge" id="val-maint">5 / 10</span></div><input type="range" id="maint" min="1" max="10" value="5" oninput="updateEval()"><div class="range-labels"><span>معقدة</span><span>سهلة</span></div></div>
+                <div class="card"><div class="criteria-header"><h3>🔒 الأمن</h3><span class="score-badge" id="val-sec">5 / 10</span></div><input type="range" id="sec" min="1" max="10" value="5" oninput="updateEval()"><div class="range-labels"><span>مخاطر عالية</span><span>آمنة</span></div></div>
+                <div class="card"><div class="criteria-header"><h3>☁️ الاستغناء عن السحابة</h3><span class="score-badge" id="val-cloud">4 / 10</span></div><input type="range" id="cloud" min="1" max="10" value="4" oninput="updateEval()"><div class="range-labels"><span>تحتاج السحابة</span><span>وحدها تماماً</span></div></div>
             </div>
 
             <div class="glass-box" style="text-align:center; margin-top:18px;">
@@ -608,10 +369,7 @@
 
             <div class="glass-box summary-box">
                 <h3>الخلاصة الموجزة</h3>
-                <p>
-                    <strong>لا، لا تكفي وحدها.</strong> فالتكلفة والصيانة الميدانية والأمن السيبراني والحاجة للتخزين الضخم وتدريب الذكاء الاصطناعي تجعل
-                    <strong>النموذج الهجين (Edge + Cloud)</strong> هو الخيار الأكثر كفاءة واستدامة للمدن الذكية.
-                </p>
+                <p><strong>لا، لا تكفي وحدها.</strong> فالتكلفة والصيانة الميدانية والأمن السيبراني والحاجة للتخزين الضخم وتدريب الذكاء الاصطناعي تجعل <strong>النموذج الهجين (Edge + Cloud)</strong> هو الخيار الأكثر كفاءة واستدامة للمدن الذكية.</p>
             </div>
 
             <div class="glass-box">
@@ -636,7 +394,7 @@
         </section>
     </main>
 
-    <footer>© 2026 مجلة التقنية التفاعلية — ملف واحد متكامل</footer>
+    <footer>© 2026 مجلة التقنية التفاعلية — الغلاف مزوّد بمخطط طبقات الحوسبة الطرفية</footer>
 
     <script>
         function scrollToSection(id) {
@@ -655,17 +413,14 @@
 
         function toggleTheme() {
             document.body.classList.toggle("light-mode");
-            document.querySelector(".theme-btn").textContent =
-                document.body.classList.contains("light-mode") ? "تغيير المظهر 🌙" : "تغيير المظهر ☀️";
+            document.querySelector(".theme-btn").textContent = document.body.classList.contains("light-mode") ? "تغيير المظهر 🌙" : "تغيير المظهر ☀️";
         }
 
         function runSim(type) {
             const el = document.getElementById("sim-result");
-            if (type === "edge") {
-                el.innerHTML = `<strong style="color:#10b981;">الحوسبة الطرفية: 5 مللي ثانية ⚡</strong><div class="latency-bar"><div class="latency-fill" style="width:15%;background:#10b981;"></div></div>`;
-            } else {
-                el.innerHTML = `<strong style="color:#f59e0b;">السحابة التقليدية: 180 مللي ثانية ⏳</strong><div class="latency-bar"><div class="latency-fill" style="width:90%;background:#f59e0b;"></div></div>`;
-            }
+            el.innerHTML = type === "edge"
+                ? `<strong style="color:#10b981;">الحوسبة الطرفية: 5 مللي ثانية ⚡</strong><div class="latency-bar"><div class="latency-fill" style="width:15%;background:#10b981;"></div></div>`
+                : `<strong style="color:#f59e0b;">السحابة التقليدية: 180 مللي ثانية ⏳</strong><div class="latency-bar"><div class="latency-fill" style="width:90%;background:#f59e0b;"></div></div>`;
         }
 
         function checkAnswer(ok) {
@@ -676,89 +431,104 @@
 
         function updateEval() {
             const c = +cost.value, m = +maint.value, s = +sec.value, cl = +cloud.value;
-            "val-cost" && (document.getElementById("val-cost").textContent = c + " / 10");
+            document.getElementById("val-cost").textContent = c + " / 10";
             document.getElementById("val-maint").textContent = m + " / 10";
             document.getElementById("val-sec").textContent = s + " / 10";
             document.getElementById("val-cloud").textContent = cl + " / 10";
-
             const avg = Math.round(((c + m + s + cl) / 40) * 100);
-            const pct = document.getElementById("total-percent");
-            const bar = document.getElementById("eval-bar");
-            const verd = document.getElementById("eval-verdict");
-
-            pct.textContent = avg + "%";
-            bar.style.width = avg + "%";
+            const pct = document.getElementById("total-percent"), bar = document.getElementById("eval-bar"), verd = document.getElementById("eval-verdict");
+            pct.textContent = avg + "%"; bar.style.width = avg + "%";
             const color = avg < 40 ? "#ef4444" : avg < 70 ? "#f59e0b" : "#10b981";
             pct.style.color = bar.style.background = color;
-            verd.textContent = avg < 40
-                ? "غير كافية وحدها أبداً؛ السحابة ضرورة."
-                : avg < 70
-                    ? "كافية جزئياً؛ الأفضل دمجها مع السحابة في نموذج هجين."
-                    : "قوية، لكنها تظل بحاجة للسحابة للتحليل الضخم والتدريب.";
+            verd.textContent = avg < 40 ? "غير كافية وحدها أبداً؛ السحابة ضرورة." : avg < 70 ? "كافية جزئياً؛ الأفضل دمجها مع السحابة في نموذج هجين." : "قوية، لكنها تظل بحاجة للسحابة للتحليل الضخم والتدريب.";
         }
         updateEval();
 
-        function submitPoll(e) {
-            e.preventDefault();
-            document.getElementById("poll-feedback").style.display = "block";
-        }
+        function submitPoll(e) { e.preventDefault(); document.getElementById("poll-feedback").style.display = "block"; }
 
-        const canvas = document.getElementById("bg-canvas");
+        const canvas = document.getElementById("cloud-canvas");
         const ctx = canvas.getContext("2d");
-        const symbols = ["{ }", "< />", "01", "AI", "⚡"];
-        let nodes = [];
+        let cloudHubs = [], edgeNodes = [], packets = [], ripples = [];
 
-        function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
-        addEventListener("resize", resize);
-        resize();
+        function resizeCloudCanvas() { canvas.width = innerWidth; canvas.height = innerHeight; initArchitecture(); }
+        function initArchitecture() {
+            const w = canvas.width, h = canvas.height;
+            const hubTags = ["CLOUD-US", "CLOUD-EU", "AI-LAKE", "K8S-CORE"];
+            const edgeTags = ["IOT", "5G", "CAM", "EV", "GRID", "SEN", "AP", "MEC"];
+            cloudHubs = Array.from({ length: 4 }, (_, i) => ({ x: (w * (i + 0.7)) / 4.4, y: h * (0.16 + (i % 2) * 0.08), scale: 0.78 + (i % 2) * 0.14, tag: hubTags[i] }));
+            edgeNodes = Array.from({ length: 8 }, (_, i) => ({ x: (w * (i + 0.5)) / 8, y: h * (0.72 + (i % 2) * 0.13), tag: edgeTags[i], phase: i * 0.8 }));
+            packets = [];
+            cloudHubs.forEach((hub, hi) => edgeNodes.forEach((edge, ei) => {
+                if ((hi + ei) % 2 === 0) packets.push({ from: edge, to: hub, t: (hi * 0.25 + ei * 0.13) % 1, speed: 0.002 + ((hi + ei) % 3) * 0.0008, dir: (hi + ei) % 3 === 0 ? -1 : 1, green: ei % 2 === 0 });
+            }));
+        }
+        addEventListener("resize", resizeCloudCanvas);
+        resizeCloudCanvas();
 
-        for (let i = 0; i < 48; i++) {
-            nodes.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                vx: (Math.random() - 0.5) * 0.6,
-                vy: (Math.random() - 0.5) * 0.6,
-                r: Math.random() * 2.2 + 1.2,
-                green: Math.random() > 0.5,
-                sym: Math.random() > 0.85 ? symbols[Math.floor(Math.random() * symbols.length)] : null
-            });
+        function drawServerRack(x, y, light) {
+            ctx.save(); ctx.translate(x - 22, y + 26);
+            ctx.fillStyle = light ? "rgba(15,23,42,0.12)" : "rgba(2,6,23,0.55)";
+            ctx.strokeStyle = light ? "rgba(37,99,235,0.35)" : "rgba(125,211,252,0.38)";
+            ctx.fillRect(0, 0, 44, 22); ctx.strokeRect(0, 0, 44, 22);
+            for (let r = 0; r < 3; r++) {
+                ctx.fillStyle = r === 0 ? "#10b981" : "#38bdf8";
+                ctx.fillRect(5, 4 + r * 6, 4, 3); ctx.strokeRect(13, 4 + r * 6, 25, 3);
+            }
+            ctx.restore();
         }
 
-        function drawBg() {
+        function drawCloudCore(hub, light, time) {
+            ctx.save(); ctx.translate(hub.x, hub.y); ctx.scale(hub.scale, hub.scale);
+            ctx.beginPath();
+            ctx.moveTo(-58, 18); ctx.bezierCurveTo(-82, 18, -86, -15, -58, -22); ctx.bezierCurveTo(-54, -52, -14, -58, 5, -36);
+            ctx.bezierCurveTo(28, -62, 70, -46, 68, -14); ctx.bezierCurveTo(92, -8, 88, 18, 60, 18); ctx.closePath();
+            ctx.fillStyle = light ? "rgba(37,99,235,0.11)" : "rgba(56,189,248,0.11)";
+            ctx.strokeStyle = light ? "rgba(29,78,216,0.35)" : "rgba(125,211,252,0.38)";
+            ctx.fill(); ctx.stroke();
+            ctx.font = "700 10px monospace"; ctx.textAlign = "center";
+            ctx.fillStyle = light ? "rgba(30,64,175,0.65)" : "rgba(186,230,253,0.72)";
+            ctx.fillText(hub.tag, 2, -6);
+            drawServerRack(0, 0, light);
+            const pulse = 0.4 + 0.6 * Math.sin(time * 0.004 + hub.x);
+            ctx.beginPath(); ctx.arc(38, -28, 3.2, 0, Math.PI * 2); ctx.fillStyle = `rgba(16,185,129,${pulse})`; ctx.fill();
+            ctx.restore();
+        }
+
+        function drawEdgeNode(edge, light, time) {
+            const rad = 16 + ((time * 0.02 + edge.phase * 10) % 18);
+            ctx.beginPath(); ctx.arc(edge.x, edge.y, rad, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(16,185,129,${Math.max(0, 0.35 * (1 - (rad - 16) / 18))})`; ctx.stroke();
+            ctx.beginPath(); ctx.arc(edge.x, edge.y, 13, 0, Math.PI * 2);
+            ctx.fillStyle = light ? "rgba(255,255,255,0.75)" : "rgba(15,23,42,0.75)"; ctx.fill();
+            ctx.strokeStyle = "#22d3ee"; ctx.stroke();
+            ctx.font = "700 9px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillStyle = light ? "#0f172a" : "#a5f3fc"; ctx.fillText(edge.tag, edge.x, edge.y);
+        }
+
+        function renderArchitecture(time) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             const light = document.body.classList.contains("light-mode");
-            for (let i = 0; i < nodes.length; i++) {
-                const n = nodes[i];
-                n.x += n.vx; n.y += n.vy;
-                if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
-                if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
-
-                ctx.beginPath();
-                ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-                ctx.fillStyle = n.green ? "rgba(16,185,129,0.65)" : "rgba(56,189,248,0.65)";
-                ctx.fill();
-
-                if (n.sym) {
-                    ctx.font = "11px monospace";
-                    ctx.fillStyle = light ? "rgba(15,23,42,0.28)" : "rgba(148,163,184,0.32)";
-                    ctx.fillText(n.sym, n.x + 8, n.y - 5);
-                }
-
-                for (let j = i + 1; j < nodes.length; j++) {
-                    const m = nodes[j];
-                    const d = Math.hypot(n.x - m.x, n.y - m.y);
-                    if (d < 130) {
-                        ctx.beginPath();
-                        ctx.moveTo(n.x, n.y);
-                        ctx.lineTo(m.x, m.y);
-                        ctx.strokeStyle = `rgba(56,189,248,${(1 - d / 130) * 0.28})`;
-                        ctx.stroke();
-                    }
-                }
+            for (const p of packets) {
+                const midX = (p.from.x + p.to.x) / 2, midY = (p.from.y + p.to.y) / 2 - 42;
+                ctx.save(); ctx.setLineDash(p.green ? [4, 6] : []); ctx.beginPath(); ctx.moveTo(p.from.x, p.from.y); ctx.quadraticCurveTo(midX, midY, p.to.x, p.to.y);
+                ctx.strokeStyle = light ? "rgba(59,130,246,0.14)" : "rgba(96,165,250,0.15)"; ctx.stroke(); ctx.restore();
+                p.t += p.speed * p.dir;
+                if (p.t > 1) { p.t = 0; ripples.push({ x: p.to.x, y: p.to.y, r: 4, green: p.green }); }
+                if (p.t < 0) { p.t = 1; ripples.push({ x: p.from.x, y: p.from.y, r: 4, green: p.green }); }
+                const u = 1 - p.t, px = u * u * p.from.x + 2 * u * p.t * midX + p.t * p.t * p.to.x, py = u * u * p.from.y + 2 * u * p.t * midY + p.t * p.t * p.to.y;
+                ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fillStyle = p.green ? "#10b981" : "#38bdf8"; ctx.fill();
             }
-            requestAnimationFrame(drawBg);
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const rp = ripples[i]; rp.r += 0.65; const op = 1 - rp.r / 28;
+                if (op <= 0) { ripples.splice(i, 1); continue; }
+                ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                ctx.strokeStyle = rp.green ? `rgba(16,185,129,${op * 0.5})` : `rgba(56,189,248,${op * 0.5})`; ctx.stroke();
+            }
+            cloudHubs.forEach(h => drawCloudCore(h, light, time));
+            edgeNodes.forEach(e => drawEdgeNode(e, light, time));
+            requestAnimationFrame(renderArchitecture);
         }
-        drawBg();
+        requestAnimationFrame(renderArchitecture);
     </script>
 </body>
 </html>
